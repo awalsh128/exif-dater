@@ -27,6 +27,26 @@ The wizard installs with `apt-get`. On other systems, install the tools it lists
 > Run the app by path (`npx .`) from the cloned folder. It isn't published to npm, so a bare
 > `npx exif-dater` asks the public registry for that name.
 
+## How it works
+
+Photos whose file or folder name starts with a date skip the Claude API, and nothing is written until you
+approve it.
+
+```mermaid
+flowchart TD
+    start["Run <b>npx .</b> with your photo folder"] --> page["Choose <b>Analyze new photos</b> on the page that opens"]
+    page --> named{"File or folder name starts with a date?"}
+    named -->|"Yes: free"| byname["Use that date and group photos that share it"]
+    named -->|"No: paid"| send["See the estimated cost and choose <b>Send</b>"]
+    send --> observe["Claude estimates a date for each photo, one request each"]
+    signin["API key in your shell, else saved API key, else browser sign-in"] -.->|signs in| observe
+    observe --> group["One more request groups photos from the same event under one date"]
+    byname --> review["Check each group in the gallery, fix or split it, and tick <b>Approve</b>"]
+    group --> review
+    review --> write["Choose <b>Write approved photos</b>"]
+    write --> copies["Dated copies appear in <b>dated/</b> and originals stay unchanged"]
+```
+
 ## Date your photos
 
 ```sh
