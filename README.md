@@ -67,6 +67,15 @@ The copies get the date at noon, one second apart within a group to keep their o
 becomes the first one, and the photo gets the keyword `date-estimated`. The time zone offset is `-08:00`
 unless you pass `--tz`, for example `--tz -05:00`.
 
+Each copy also records its original in the standard XMP `DerivedFrom` field: the path relative to the photo
+folder and the SHA-256 of the file. Read them with the first command; if the original was renamed or moved,
+search for its hash with the second:
+
+```sh
+exiftool -DerivedFromFilePath -DerivedFromInstanceID copy.jpg
+find <photo dir> -type f -exec sha256sum {} + | grep <hash after "sha256:">
+```
+
 To get the new dates into Google Photos, upload the copies from `dated/`. Its API can't change the date of
 photos already there, so remove the old uploads yourself.
 

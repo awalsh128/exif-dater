@@ -1,5 +1,6 @@
 """Write approved dates into copies of the photos with exiftool. Originals are never modified."""
 
+import hashlib
 import subprocess
 import tempfile
 from datetime import date, datetime, time, timedelta
@@ -35,7 +36,8 @@ def apply(library: Library, zone: str, today: date) -> tuple[int, list[str]]:
             # One second apart keeps the scan order within the group.
             stamp = noon + timedelta(seconds=position)
             try:
-                _write_copy(library, file, _exif_arguments(stamp, taken, zone, group.description))
+                dating = _exif_arguments(stamp, taken, zone, group.description)
+                _write_copy(library, file, [*dating, *_link_arguments(library.root, file)])
                 written += 1
             except (OSError, RuntimeError) as error:
                 errors.append(f"{file}: {error}")
@@ -81,3 +83,19 @@ def _exif_arguments(stamp: datetime, taken: PhotoDate, zone: str, description: s
     if description:
         arguments.append(f"-XMP-dc:Description={description}")
     return arguments
+
+
+def _link_arguments(root: Path, file: str) -> list[str]:
+    """Record which original a copy came from, in XMP's standard "derived from" reference.
+
+    The path is relative to the photo folder. The hash of the original's bytes still finds it after a rename.
+    """
+    with (root / file).open("rb") as original:
+        digest = hashlib.file_digest(original, "sha256").hexdigest()
+    return [
+        # An edited scan may already name its own source, whose leftover fields would mix with these.
+        "-XMP-xmpMM:DerivedFrom=",
+        f"-XMP-xmpMM:DerivedFromFilePath={file}",
+        # An instance ID names one exact version of a file, which is what a content hash identifies.
+        f"-XMP-xmpMM:DerivedFromInstanceID=sha256:{digest}",
+    ]
