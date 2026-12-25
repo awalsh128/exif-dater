@@ -10,7 +10,7 @@ from pathlib import Path
 
 import anthropic
 
-from exif_dater.claude import BILLING_URL, DEFAULT_MODEL, billing_problem, has_credentials
+from exif_dater.claude import BILLING_URL, DEFAULT_MODEL, SETUP_COMMAND, billing_problem, has_credentials
 from exif_dater.photos import list_photos
 
 # The name and Ubuntu package of each program the app runs, by command.
@@ -84,7 +84,7 @@ def sign_in(log: Callable[[str], None], stop: threading.Event) -> None:
     """Run the browser sign-in until it finishes or stop is set."""
     command = claude_cli()
     if not command:
-        raise RuntimeError("the ant command isn't installed, run ./setup.sh")
+        raise RuntimeError(f"the ant command isn't installed, run: {SETUP_COMMAND}")
     log("Finish signing in on the page that opens in your browser.")
     process = subprocess.Popen(
         [command, "auth", "login"],
@@ -159,11 +159,11 @@ def _signed_out(title: str, detail: str) -> Finding:
             "problem",
             f"{detail} ANTHROPIC_API_KEY is set and overrides browser sign-in. Remove it from your shell "
             "or replace the saved key, then restart the app.",
-            command="./setup.sh",
+            command=SETUP_COMMAND,
         )
     if claude_cli():
         return Finding(title, "problem", detail, action="sign-in")
-    return Finding(title, "problem", detail, command="./setup.sh")
+    return Finding(title, "problem", detail, command=SETUP_COMMAND)
 
 
 def _credit(credit: str | None) -> Finding:

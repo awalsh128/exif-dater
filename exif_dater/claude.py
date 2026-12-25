@@ -14,6 +14,8 @@ DEFAULT_MODEL = "claude-haiku-5-5"
 # The long edge sent to the model: enough to read printed date stamps at a modest token cost.
 ANALYSIS_EDGE = 1568
 BILLING_URL = "https://platform.claude.com/settings/billing"
+# Starts the wizard that installs the tools and signs in. It works without a clone of the repository.
+SETUP_COMMAND = "npx github:awalsh128/exif-dater setup"
 # An empty credit balance arrives as an ordinary invalid request, so only its wording identifies it.
 _LOW_CREDIT = "credit balance is too low"
 
