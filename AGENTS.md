@@ -64,10 +64,13 @@ HTML, script, style and SVG file in `web/`. A module that others react to takes 
 - `evaluate` hides file names from the model, since a name may spell out the answer.
 - `truth.csv` belongs to the owner: `truth.py` keeps their extra columns and a `truth.csv.bak` of the first
   version. Known dates are checked by plain code and answers already cached, so checking them costs nothing.
-- The package is private and unpublished. Run it by path (`npx .`): a bare `npx exif-dater` asks the public
-  npm registry for that name.
+- The package is private and unpublished. Users run it with `npx github:awalsh128/exif-dater`, which installs
+  `main`, so every merge ships to them; `npx .` runs the working copy. A bare `npx exif-dater` asks the public
+  npm registry for that name. User-facing text names the GitHub command, since users have no clone.
 - Google Photos' API can't change the date of existing items, so new dates reach it by uploading the
   dated copies.
+- `npx github:awalsh128/exif-dater setup` runs `setup.sh` from the installed package, so it can use only files
+  listed in `package.json`.
 - `setup.sh` comes from a wizard template: edit below its `STAGES` marker and leave the library above it.
   The key file it writes is read by `bin/exif-dater.js`, so change the path in both.
 - `update.sh` and `find_duplicates.sh` are the owner's earlier shell scripts, kept apart from the Python

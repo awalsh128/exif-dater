@@ -74,7 +74,7 @@ def test_diagnose_rejected_key_in_environment_explains_that_it_overrides(tmp_pat
 
     found = finding(diagnose(tmp_path, client_for(FakeApi(error=REJECTED))), "Claude sign-in")
 
-    assert (found.action, found.command) == ("", "./setup.sh")
+    assert (found.action, found.command) == ("", "npx github:awalsh128/exif-dater setup")
     assert "ANTHROPIC_API_KEY" in found.detail
 
 
@@ -168,5 +168,5 @@ def test_sign_in_stopped_ends_the_login(fake_ant):
 def test_sign_in_without_the_command_explains(monkeypatch):
     monkeypatch.setattr(diagnosis, "claude_cli", lambda: None)
 
-    with pytest.raises(RuntimeError, match="setup.sh"):
+    with pytest.raises(RuntimeError, match="exif-dater setup"):
         sign_in(lambda line: None, threading.Event())

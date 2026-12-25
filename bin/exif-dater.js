@@ -1,12 +1,16 @@
 #!/usr/bin/env node
-// The npx entry point: checks prerequisites, runs the Python app through uv and opens the browser.
+// The npx entry point: checks prerequisites, runs the Python app through uv and opens the browser. It also
+// starts the setup wizard.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const SETUP_COMMAND = "npx github:awalsh128/exif-dater setup";
+
 const USAGE = `usage:
+  exif-dater setup                                                  install the tools and sign in
   exif-dater <photo dir> [--tz OFFSET] [--notes FILE] [--no-open]   open the web page
   exif-dater analyze <photo dir> [options]                          estimate dates in the terminal
   exif-dater evaluate <photo dir> [options]                         test models in the terminal
@@ -40,10 +44,31 @@ function savedSettings() {
   return existsSync(file) ? ["--env-file", file] : [];
 }
 
+// Ctrl+C reaches the program too. Wait for it to finish saving instead of exiting first.
+function exitWith(program) {
+  process.on("SIGINT", () => {});
+  process.on("SIGTERM", () => program.kill("SIGTERM"));
+  program.on("exit", (code) => process.exit(code ?? 130));
+}
+
+function runSetup() {
+  const script = fileURLToPath(new URL("../setup.sh", import.meta.url));
+  const wizard = spawn("bash", [script], { stdio: "inherit" });
+  wizard.on("error", (error) => {
+    console.error(`error: couldn't start the setup wizard, which needs bash: ${error.message}`);
+    process.exit(1);
+  });
+  exitWith(wizard);
+}
+
 function main(given) {
   if (given.length === 0 || given[0] === "--help" || given[0] === "-h") {
     console.log(USAGE);
     return given.length === 0 ? 2 : 0;
+  }
+  if (given[0] === "setup") {
+    runSetup();
+    return undefined;
   }
   const open = !given.includes("--no-open");
   const rest = given.filter((argument) => argument !== "--no-open");
@@ -53,6 +78,7 @@ function main(given) {
   for (const tool of TOOLS.filter((needed) => needed.commands.includes(command))) {
     if (spawnSync(tool.name, [tool.check], { stdio: "ignore" }).error) {
       console.error(`error: ${tool.name} not found, install it: ${tool.install}`);
+      console.error(`Or run the setup wizard: ${SETUP_COMMAND}`);
       return 1;
     }
   }
@@ -80,10 +106,7 @@ function main(given) {
     });
   }
 
-  // Ctrl+C reaches the app too. Wait for it to finish saving instead of exiting first.
-  process.on("SIGINT", () => {});
-  process.on("SIGTERM", () => app.kill("SIGTERM"));
-  app.on("exit", (code) => process.exit(code ?? 130));
+  exitWith(app);
   return undefined;
 }
 

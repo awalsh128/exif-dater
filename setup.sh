@@ -200,6 +200,7 @@ finish() {
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # Outside the repository, so a key can't be committed by accident. bin/exif-dater.js reads the same file.
 ENV_FILE="${XDG_CONFIG_HOME:-$HOME/.config}/exif-dater/env"
+UV_ON_SHELL_PATH=$(command -v uv || true)
 # uv and ant install here, and a new install isn't on PATH until the next login.
 PATH="$HOME/.local/bin:$PATH"
 
@@ -413,8 +414,9 @@ if (( ${#SKIPPED[@]} )); then
   return 1
 fi
 finish
+if [[ -z "$UV_ON_SHELL_PATH" ]]; then say "Open a new terminal first, so that it finds uv."; fi
 say "Date your photos with:"
-say "  cd $(printf '%q' "$ROOT") && npx . <photo folder>"
+say "  npx github:awalsh128/exif-dater <photo folder>"
 }
 
 run_wizard "$@"; exit

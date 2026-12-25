@@ -5,26 +5,29 @@ copies of the photos. Your originals are never changed.
 
 ## First-time setup
 
-Clone this repository, then run the setup wizard from its folder:
+Install [Node.js](https://nodejs.org/en/download) 20 or later and [Git](https://git-scm.com/downloads), then
+run the setup wizard. There is nothing to clone:
 
 ```sh
-./setup.sh
+npx github:awalsh128/exif-dater setup
 ```
 
-It asks before each step, installs what's missing ([ImageMagick](https://imagemagick.org),
-[ExifTool](https://exiftool.org), [Node.js](https://nodejs.org) and [uv](https://docs.astral.sh/uv/)), walks
-you through your [Claude API](https://platform.claude.com/docs/en/api/overview) account and billing, signs you
-in and checks the result. Run it again any time; it keeps what already works.
+Press Enter when `npx` asks to install the app. The wizard asks before each step, installs what's missing
+([ImageMagick](https://imagemagick.org), [ExifTool](https://exiftool.org) and
+[uv](https://docs.astral.sh/uv/)), walks you through your [Claude
+API](https://platform.claude.com/docs/en/api/overview) account and billing, signs you in and checks the
+result. Run it again any time; it keeps what already works.
 
 To sign in, choose your browser (it installs Anthropic's
 [`ant` CLI](https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart)) or paste an API key. A
-pasted key is saved as plain text in `~/.config/exif-dater/env`, readable only by you, and `npx .` loads it. An
-`ANTHROPIC_API_KEY` set in your shell takes priority over both.
+pasted key is saved as plain text in `~/.config/exif-dater/env`, readable only by you, and the app loads it.
+An `ANTHROPIC_API_KEY` set in your shell takes priority over both.
 
-The wizard installs with `apt-get`. On other systems, install the tools it lists yourself and run it again.
+The wizard needs Bash and installs with `apt-get`. On other systems, install the tools it lists yourself and
+run it again.
 
 > [!IMPORTANT]
-> Run the app by path (`npx .`) from the cloned folder. It isn't published to npm, so a bare
+> Keep the `github:awalsh128/` part of the command. The app isn't published to npm, so a bare
 > `npx exif-dater` asks the public registry for that name.
 
 ## How it works
@@ -34,7 +37,7 @@ approve it.
 
 ```mermaid
 flowchart TD
-    start["Run <b>npx .</b> with your photo folder"] --> page["Choose <b>Analyze new photos</b> on the page that opens"]
+    start["Start the app with your photo folder"] --> page["Choose <b>Analyze new photos</b> on the page that opens"]
     page --> named{"File or folder name starts with a date?"}
     named -->|"Yes: free"| byname["Use that date and group photos that share it"]
     named -->|"No: paid"| send["See the estimated cost and choose <b>Send</b>"]
@@ -50,7 +53,7 @@ flowchart TD
 ## Date your photos
 
 ```sh
-npx . ~/Pictures/scans
+npx github:awalsh128/exif-dater ~/Pictures/scans
 ```
 
 This opens a page in your browser. It handles `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`, `.webp` and `.heic`
@@ -130,7 +133,7 @@ kept as `truth.csv.bak`. Don't change a date just to agree with a model, which w
 Then open **Model quality** on the page, or run:
 
 ```sh
-npx . evaluate ~/Pictures/scans
+npx github:awalsh128/exif-dater evaluate ~/Pictures/scans
 ```
 
 It reports how close each model gets and what it costs, and recommends the cheapest one that meets your target
@@ -149,9 +152,9 @@ Rough API cost per 100 photos, from prices as of 2026-11-03 (grouping them adds 
 ## Use the terminal
 
 ```sh
-npx . analyze ~/Pictures/scans --model claude-sonnet-5-5
-npx . evaluate ~/Pictures/scans --report report.json
-npx . analyze --help
+npx github:awalsh128/exif-dater analyze ~/Pictures/scans --model claude-sonnet-5-5
+npx github:awalsh128/exif-dater evaluate ~/Pictures/scans --report report.json
+npx github:awalsh128/exif-dater analyze --help
 ```
 
 `analyze` and `evaluate` ask before sending photos; `--yes` skips the question. Add `--no-open` to start the
@@ -159,4 +162,5 @@ page without opening a browser.
 
 ## Develop
 
+In a clone of this repository, `npx . <photo dir>` runs your working copy and `./setup.sh` starts the wizard.
 See [AGENTS.md](AGENTS.md) for the layout, test commands and design rules.

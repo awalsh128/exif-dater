@@ -13,14 +13,14 @@ import anthropic
 
 from exif_dater import prices
 from exif_dater.analyze import analyze, needs_requests, new_photos
-from exif_dater.claude import DEFAULT_MODEL, Analyzer, has_credentials
+from exif_dater.claude import DEFAULT_MODEL, SETUP_COMMAND, Analyzer, has_credentials
 from exif_dater.diagnose import TOOLS
 from exif_dater.evaluate import Evaluation, format_report
 from exif_dater.library import Library
 from exif_dater.server import AppServer
 from exif_dater.truth import load_truth
 
-NO_CREDENTIALS = "no Claude API credentials, run ./setup.sh or set ANTHROPIC_API_KEY, then try again"
+NO_CREDENTIALS = f"no Claude API credentials. Set ANTHROPIC_API_KEY or run: {SETUP_COMMAND}"
 
 
 def main(arguments: list[str] | None = None) -> None:
