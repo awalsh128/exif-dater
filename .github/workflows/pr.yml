@@ -1,0 +1,59 @@
+# Checks what a pull request would put on `main`. The title is untrusted, so it is only read from `env`.
+name: Pull Request
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-branch:
+    name: Check branch
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - name: Require main as the base branch
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          if [[ "$BASE_REF" != "main" ]]; then
+            echo "::error::Pull requests target main, not $BASE_REF."
+            exit 1
+          fi
+
+  title:
+    name: Lint pull request title
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      # The title becomes the squash commit subject. A pattern avoids adding npm dependencies for commitlint.
+      - name: Require a Conventional Commit title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+          pattern="^($types)(\([a-z0-9._/-]+\))?!?: [^[:space:]].*$"
+          if [[ ! "$TITLE" =~ $pattern ]]; then
+            echo "::error::The title must look like 'feat: add a thing' or 'fix(scope): mend it'. Types: $types."
+            exit 1
+          fi
+
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # Check out the code and compare its dependencies
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Dependency review
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
