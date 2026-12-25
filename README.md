@@ -8,6 +8,10 @@
   Date a folder of scanned photos in batch, with help from <a href="https://platform.claude.com/docs/en/api/overview">Claude</a>
 </p>
 
+<p align="center">
+  <a href="https://github.com/awalsh128/exif-dater/actions/workflows/ci.yml?query=branch%3Amain"><img src="https://github.com/awalsh128/exif-dater/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI status on main"></a>
+</p>
+
 EXIF Dater is for anyone with a folder of scanned prints that all carry the scan date. It proposes when each
 photo was taken, you approve the dates on a page in your browser, and it writes them into copies of the photos
 as [EXIF](https://en.wikipedia.org/wiki/Exif) data with [ExifTool](https://exiftool.org).
