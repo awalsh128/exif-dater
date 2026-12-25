@@ -14,8 +14,8 @@ npx github:awalsh128/exif-dater setup
 
 Press Enter when `npx` asks to install the app. The wizard asks before each step, installs what's missing
 ([ImageMagick](https://imagemagick.org), [ExifTool](https://exiftool.org) and
-[uv](https://docs.astral.sh/uv/)), walks you through your [Claude
-API](https://platform.claude.com/docs/en/api/overview) account and billing, signs you in and checks the
+[uv](https://docs.astral.sh/uv/)), walks you through your
+[Claude API](https://platform.claude.com/docs/en/api/overview) account and billing, signs you in and checks the
 result. Run it again any time; it keeps what already works.
 
 To sign in, choose your browser (it installs Anthropic's
